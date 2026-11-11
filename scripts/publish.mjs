@@ -42,7 +42,12 @@ function walk(dir, out = []) {
 
 const isDraft = (text) => {
   const fm = text.match(/^---\r?\n([\s\S]*?)\r?\n---/)
-  return !!fm && /^draft:\s*(true|yes)\s*$/im.test(fm[1])
+  if (!fm) return false
+  // Obsidian may write `draft: true`, `draft: "true"`, or a list (`draft:\n  - "true"`).
+  const m = fm[1].match(/^draft:[ \t]*(.*)((?:\r?\n[ \t]+-[ \t]*.*)*)/im)
+  if (!m) return false
+  const values = [m[1], ...m[2].split(/\r?\n/).map((l) => l.replace(/^[ \t]+-[ \t]*/, ""))]
+  return values.some((v) => /^["']?(true|yes)["']?\s*$/i.test(v.trim()))
 }
 const noteName = (p) => path.basename(p).replace(/\.md$/i, "").toLowerCase()
 
