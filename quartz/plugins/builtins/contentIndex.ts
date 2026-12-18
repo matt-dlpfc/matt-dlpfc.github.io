@@ -216,7 +216,7 @@ function generateRSSFeed(cfg: GlobalConfiguration, idx: ContentIndexMap, limit?:
 
   const items = Array.from(idx)
     // Matteo: the book notes behind the Books table are not news.
-    .filter(([slug]) => !slug.toLowerCase().startsWith("library/"))
+    .filter(([slug]) => !/^books\/(?!index$)/i.test(slug))
     .sort(([_, f1], [__, f2]) => {
       if (f1.date && f2.date) return f2.date.getTime() - f1.date.getTime()
       if (f1.date && !f2.date) return -1

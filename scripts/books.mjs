@@ -1,21 +1,24 @@
-// Turns a Goodreads export into the data behind the Books page.
+// Brings a Goodreads export into the vault, as public book notes.
 //
-//   node scripts/books.mjs "C:/path/to/goodreads_library_export.csv"
+//   node scripts/books.mjs "C:/path/to/export.csv"           preview: says what would change
+//   node scripts/books.mjs "C:/path/to/export.csv" --write   really changes the vault
 //
-// It writes, in site-pages/:
-//   Library/<book title>.md     one small note per book: the rows of the table
-//   Books.md                    the page, which shows Books.base
-// It never touches site-pages/Books.base (views, filters, columns): edit that by hand.
+// Use --write only after Matteo agrees, each time: the vault is his (see CLAUDE.md).
 //
-// Then run  node scripts/publish.mjs  to add the pages to the preview.
-// To refresh: export again from Goodreads (My Books > Import and export) and re-run.
+// The vault holds the originals, all editable in Obsidian:
+//   Public/Books.md                  the page
+//   Public/Books.base                the table: views, filters, columns
+//   Public/Books/Title (Author).md   one note per book
+// This script creates what is missing. In a book note that already exists it changes only
+// `shelf`, `rating` and `finished`, and only when Goodreads has a value; the text and all other
+// properties stay as they are. It never deletes, moves or renames a note, and never changes
+// Books.base. Notes are recognised by their `goodreads` link, so they can be renamed.
 //
-// Only title, author, shelf, rating, month read, pages and year are used. Reviews, private
-// notes and the "bought" shelves are never copied. Keep the CSV itself outside this folder.
+// Reviews, private notes and the "bought" shelves are never copied. Keep the CSV outside this
+// folder. Then publish as usual, with scripts/publish.mjs.
 
 import fs from "node:fs"
 import path from "node:path"
-import { fileURLToPath } from "node:url"
 
 // Goodreads shelf name -> name on the site (used by the filters in Books.base).
 // Books on a shelf that isn't listed here are left out.
@@ -26,13 +29,21 @@ const SHELVES = {
   "might-wanna-read": "Might want to read",
   "did-not-finish": "Did not finish",
 }
+const REFRESHED = ["shelf", "rating", "finished"]
 
-const PAGES = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "site-pages")
-const LIBRARY = path.join(PAGES, "Library")
+const VAULT = process.env.VAULT || "C:/Users/Matteo/Documents/Matteo Simple Brain"
+const PUBLIC = path.join(VAULT, "Public")
+const BOOKS = path.join(PUBLIC, "Books")
 
-const csvPath = process.argv[2]
+const args = process.argv.slice(2)
+const write = args.includes("--write")
+const csvPath = args.find((a) => !a.startsWith("--"))
 if (!csvPath || !fs.existsSync(csvPath)) {
   console.error('Give the path of the export: node scripts/books.mjs "C:/path/to/export.csv"')
+  process.exit(1)
+}
+if (!fs.existsSync(PUBLIC)) {
+  console.error(`No Public/ folder in the vault (${PUBLIC}).`)
   process.exit(1)
 }
 
@@ -73,11 +84,13 @@ const books = rows.map((r) => {
   const id = get("Book Id")
   return {
     id,
-    shelf: get("Exclusive Shelf"),
+    full,
+    author: get("Author"),
+    goodreadsShelf: get("Exclusive Shelf"),
     properties: {
       title,
       subtitle,
-      author: get("Author"),
+      authors: [get("Author")],
       shelf: SHELVES[get("Exclusive Shelf")],
       rating: Number(get("My Rating")) || undefined,
       finished: get("Date Read").slice(0, 7).replace("/", "-") || undefined, // YYYY-MM, often empty
@@ -87,46 +100,116 @@ const books = rows.map((r) => {
     },
   }
 })
-
-const shown = books.filter((b) => b.shelf in SHELVES && /^\d+$/.test(b.id))
+const shown = books.filter((b) => b.goodreadsShelf in SHELVES && /^\d+$/.test(b.id))
 const others = books.filter((b) => !shown.includes(b))
 
-// Start from an empty Library, so books removed from Goodreads disappear here too.
-fs.mkdirSync(LIBRARY, { recursive: true })
-for (const f of fs.readdirSync(LIBRARY)) if (f.endsWith(".md")) fs.rmSync(path.join(LIBRARY, f))
+function walk(dir, out = []) {
+  if (!fs.existsSync(dir)) return out
+  for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+    if ([".git", ".obsidian", ".trash", "node_modules"].includes(e.name)) continue
+    const p = path.join(dir, e.name)
+    if (e.isDirectory()) walk(p, out)
+    else if (e.name.endsWith(".md")) out.push(p)
+  }
+  return out
+}
 
-// Named after the book, without characters that Windows or links can't handle.
+// ---------- Properties at the top of a note -------------------
+const FRONTMATTER = /^---\r?\n([\s\S]*?)\r?\n---(?=\r?\n|$)/
+const propertyLines = (key) => new RegExp(`^${key}:[^\\r\\n]*(?:\\r?\\n[ \\t]*- [^\\r\\n]*)*`, "m")
+
+function readProperty(text, key) {
+  const value = text.match(FRONTMATTER)?.[1].match(propertyLines(key))?.[0].slice(key.length + 1)
+  return value?.replace(/[\r\n]+[ \t]*- /, "").trim().replace(/^(["'])(.*)\1$/, "$2")
+}
+
+function setProperty(text, key, value) {
+  return text.replace(FRONTMATTER, (block, inside) => {
+    const line = `${key}: ${JSON.stringify(value)}`
+    const next = propertyLines(key).test(inside)
+      ? inside.replace(propertyLines(key), () => line)
+      : `${inside}\n${line}`
+    return block.replace(inside, () => next)
+  })
+}
+
+// ---------- File names: "Title (Author).md" -------------------
+// Always with the author, without characters that Windows or links can't handle, and
+// unique in the whole vault (a clash gets the Goodreads number too).
 const safe = (s) => tidy(s.replace(/[\\/:*?"<>|#^[\]]/g, " ")).replace(/[. ]+$/, "")
-const used = new Set(["", "index"])
-function fileName({ id, properties: { title, author } }) {
-  // Two books with the same title: add the author, then the Goodreads number.
-  const options = [title, `${title} (${author})`, `${title} (${id})`].map(safe)
-  const name = options.find((n) => !used.has(n.toLowerCase())) ?? id
-  used.add(name.toLowerCase())
+const usedNames = new Set(walk(VAULT).map((f) => path.basename(f, ".md").toLowerCase()))
+function fileName({ id, author, properties: { title } }) {
+  let name = safe(`${title} (${author})`)
+  if (usedNames.has(name.toLowerCase())) name = safe(`${title} (${author}, ${id})`)
+  usedNames.add(name.toLowerCase())
   return `${name}.md`
 }
 
-for (const book of shown) {
-  const { properties } = book
-  const yaml = Object.entries(properties)
-    .filter(([, v]) => v !== undefined)
-    .map(([k, v]) => `${k}: ${JSON.stringify(v)}`)
-  const { title, subtitle, author, goodreads } = properties
-  const full = subtitle ? `${title}: ${subtitle}` : title
-  fs.writeFileSync(
-    path.join(LIBRARY, fileName(book)),
-    `---\n${yaml.join("\n")}\n---\n\n${full}, by ${author}. [See it on Goodreads](${goodreads}).\n`,
-  )
+// ---------- Compare the export with the vault -----------------
+const idOf = (link) => link?.match(/goodreads\.com\/(?:[a-z]+\/)?book\/show\/(\d+)/)?.[1]
+const existing = new Map() // Goodreads number -> { file, text }
+for (const file of walk(BOOKS)) {
+  const text = fs.readFileSync(file, "utf8")
+  const id = idOf(readProperty(text, "goodreads"))
+  if (id) existing.set(id, { file, text })
 }
 
-const today = new Date().toLocaleDateString("sv-SE") // YYYY-MM-DD
-fs.writeFileSync(
-  path.join(PAGES, "Books.md"),
-  `---\ntitle: Books\nupdated: ${today}\n---\n\nMy Goodreads shelves. Click a column name to sort.\n\n![[Books.base]]\n`,
-)
+const writes = [] // [file, text]
+let added = 0
+let changed = 0
+for (const book of shown) {
+  const { id, full, author, properties } = book
+  const note = existing.get(id)
+  if (!note) {
+    const name = fileName(book)
+    const yaml = Object.entries(properties)
+      .filter(([, v]) => v !== undefined)
+      .map(([k, v]) => (Array.isArray(v) ? `${k}:\n${v.map((x) => `  - ${JSON.stringify(x)}`).join("\n")}` : `${k}: ${JSON.stringify(v)}`))
+    writes.push([
+      path.join(BOOKS, name),
+      `---\n${yaml.join("\n")}\n---\n\n${full}, by ${author}. [See it on Goodreads](${properties.goodreads}).\n`,
+    ])
+    added++
+    console.log(`  new: ${name}`)
+    continue
+  }
+  let text = note.text
+  const changes = []
+  for (const key of REFRESHED) {
+    const before = readProperty(text, key)
+    if (properties[key] === undefined || String(properties[key]) === before) continue
+    text = setProperty(text, key, properties[key])
+    changes.push(`${key} ${before || "(empty)"} -> ${properties[key]}`)
+  }
+  if (!changes.length) continue
+  writes.push([note.file, text])
+  changed++
+  console.log(`  changed: ${path.basename(note.file)}: ${changes.join(", ")}`)
+}
 
-for (const [shelf, name] of Object.entries(SHELVES))
-  console.log(`${name}: ${shown.filter((b) => b.shelf === shelf).length}`)
+// The page: created once. Later only its `updated` date changes, when a book changed.
+const today = new Date().toLocaleDateString("sv-SE") // YYYY-MM-DD
+const page = path.join(PUBLIC, "Books.md")
+if (!fs.existsSync(page))
+  writes.push([
+    page,
+    `---\ntitle: Books\nupdated:\n  - ${today}\n---\n\nMy Goodreads shelves. Click a column name to sort.\n\n![[Books.base]]\n`,
+  ])
+else if (writes.length) {
+  const text = fs.readFileSync(page, "utf8")
+  writes.push([page, text.replace(FRONTMATTER, (b) => b.replace(propertyLines("updated"), `updated:\n  - ${today}`))])
+}
+
+const ids = new Set(shown.map((b) => b.id))
+for (const [id, { file }] of existing)
+  if (!ids.has(id)) console.log(`  not in this export, left alone: ${path.basename(file)}`)
 if (others.length)
-  console.log(`Left out, shelf not listed in books.mjs: ${[...new Set(others.map((b) => b.shelf))].join(", ")}`)
-console.log(`Wrote ${shown.length} of ${books.length} books to site-pages/Library/.`)
+  console.log(`Left out, shelf not listed in books.mjs: ${[...new Set(others.map((b) => b.goodreadsShelf))].join(", ")}`)
+if (!fs.existsSync(path.join(PUBLIC, "Books.base"))) console.log("Note: Public/Books.base is missing, so the page has no table.")
+
+if (write) {
+  fs.mkdirSync(BOOKS, { recursive: true })
+  for (const [file, text] of writes) fs.writeFileSync(file, text)
+}
+console.log(`${shown.length} books: ${added} new, ${changed} changed, ${shown.length - added - changed} as they were.`)
+if (!write) console.log("Preview only, nothing was written. Add --write to apply.")

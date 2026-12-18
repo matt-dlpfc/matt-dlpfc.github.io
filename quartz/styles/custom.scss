@@ -211,3 +211,11 @@ code, pre { font-family: var(--codeFont), Times, serif; }
 // On a direct visit, the Explorer scrolls to its highlighted entry and drags the
 // whole page down with it, hiding the title. This margin keeps the page at the top.
 .explorer .active { scroll-margin-top: 100vh; }
+
+// ---------- Books page ------------------------------------------
+
+// The table already lists the books: hide Quartz's own list of the folder's notes.
+body[data-slug="books/index" i] .page-listing { display: none; }
+
+// In the Explorer, Books is a folder shown as a single page (see quartz.ts): no arrow.
+.explorer [data-folderpath="books/index" i] .folder-icon { display: none; }
