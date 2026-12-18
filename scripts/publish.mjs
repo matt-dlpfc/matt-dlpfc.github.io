@@ -14,6 +14,8 @@
 //   by _System/index.md, and basenames must stay unique there.
 // - Images and other attachments a public note uses are copied from anywhere in the vault
 //   into content/attachments/.
+// - Pages made by this project (site-pages/: the Books page, see scripts/books.mjs) are added
+//   last. Public notes can link to the top-level ones, e.g. [[Books]].
 
 import fs from "node:fs"
 import path from "node:path"
@@ -23,6 +25,7 @@ const VAULT = process.env.VAULT || "C:/Users/Matteo/Documents/Matteo Simple Brai
 const PUBLIC = path.join(VAULT, "Public")
 const SITE = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/(\w:)/, "$1")), "..")
 const CONTENT = path.join(SITE, "content")
+const SITE_PAGES = path.join(SITE, "site-pages")
 const SKIP_DIRS = new Set([".git", ".obsidian", ".trash", "node_modules"])
 
 const args = new Set(process.argv.slice(2))
@@ -71,6 +74,12 @@ for (const f of notes) (isDraft(fs.readFileSync(f, "utf8")) ? drafts : published
 const publishedNames = new Set(published.map(noteName))
 
 const problems = []
+const sitePages = walk(SITE_PAGES)
+for (const f of sitePages.filter((f) => f.endsWith(".md") && path.dirname(f) === SITE_PAGES)) {
+  if (publishedNames.has(noteName(f)))
+    problems.push(`${path.basename(f)}: exists both in Public/ and in site-pages/, rename one`)
+  publishedNames.add(noteName(f))
+}
 const attachments = new Map() // basename -> source path
 for (const f of all.filter((f) => !f.endsWith(".md"))) attachments.set(path.basename(f), f)
 
@@ -132,7 +141,12 @@ for (const [base, src] of attachments) {
   fs.mkdirSync(path.dirname(dest), { recursive: true })
   fs.copyFileSync(src, dest)
 }
-console.log(`Copied ${published.length} note(s) and ${attachments.size} attachment(s) into content/.`)
+for (const f of sitePages) {
+  const dest = path.join(CONTENT, path.relative(SITE_PAGES, f))
+  fs.mkdirSync(path.dirname(dest), { recursive: true })
+  fs.copyFileSync(f, dest)
+}
+console.log(`Copied ${published.length} note(s) and ${attachments.size} attachment(s) into content/, plus ${sitePages.length} site page file(s).`)
 
 if (push) {
   const run = (c) => execSync(c, { cwd: SITE, stdio: "inherit" })

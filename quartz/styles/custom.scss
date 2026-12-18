@@ -18,13 +18,13 @@ footer > p:first-child { display: none; }
 
 // ---------- Text ----------------------------------------------
 
-article {
+// article {
   // Size of body text. Try 1.05rem or 1.1rem for bigger text.
   // font-size: 1.05rem;
 
   // Space between lines. 1.6 is airy, 1.8 is very airy.
   // line-height: 1.7;
-}
+// }
 
 // Make headings a little less bold:
 // h1, h2, h3 { font-weight: 600; }
@@ -205,3 +205,9 @@ code, pre { font-family: var(--codeFont), Times, serif; }
   .desc > h3 { margin: 0; font-size: 0.95rem; line-height: 1.35; }
   .meta { margin: 0.1rem 0 0; font-size: 0.8rem; }
 }
+
+// ---------- Explorer fix ----------------------------------------
+
+// On a direct visit, the Explorer scrolls to its highlighted entry and drags the
+// whole page down with it, hiding the title. This margin keeps the page at the top.
+.explorer .active { scroll-margin-top: 100vh; }

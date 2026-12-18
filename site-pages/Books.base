@@ -1,0 +1,87 @@
+# The Books table. Same format as an Obsidian base: each view is a tab.
+# `order` = columns, `filters` = which books, `sort` = starting order.
+filters:
+  and:
+    - file.inFolder("Library")
+formulas:
+  stars: if(rating, "★ " + rating, "")
+  # Only for sorting: books without a finish date go last.
+  finished_order: if(finished, finished, "0000")
+properties:
+  title:
+    displayName: Title
+  formula.stars:
+    displayName: My rating
+  note.author:
+    displayName: Author
+  note.finished:
+    displayName: Finished
+  note.year:
+    displayName: First published
+  note.pages:
+    displayName: Pages
+  note.shelf:
+    displayName: Shelf
+views:
+  - type: table
+    name: Currently reading
+    filters:
+      and:
+        - shelf == "Currently reading"
+    order: [title, note.author, note.year, note.pages]
+    sort:
+      - property: title
+        direction: ASC
+  - type: table
+    name: Read
+    filters:
+      and:
+        - shelf == "Read"
+    order: [title, note.author, formula.stars, note.finished, note.pages]
+    sort:
+      - property: formula.finished_order
+        direction: DESC
+      - property: note.rating
+        direction: DESC
+  - type: table
+    name: Five stars
+    filters:
+      and:
+        - rating == 5
+    order: [title, note.author, note.year, note.pages]
+    sort:
+      - property: title
+        direction: ASC
+  - type: table
+    name: Want to read
+    filters:
+      and:
+        - shelf == "Want to read"
+    order: [title, note.author, note.year, note.pages]
+    sort:
+      - property: title
+        direction: ASC
+  - type: table
+    name: Might want to read
+    filters:
+      and:
+        - shelf == "Might want to read"
+    order: [title, note.author, note.year, note.pages]
+    sort:
+      - property: title
+        direction: ASC
+  - type: table
+    name: Did not finish
+    filters:
+      and:
+        - shelf == "Did not finish"
+    order: [title, note.author, formula.stars, note.pages]
+    sort:
+      - property: title
+        direction: ASC
+  - type: table
+    name: All
+    order: [title, note.author, note.shelf, formula.stars]
+    sort:
+      - property: title
+        direction: ASC

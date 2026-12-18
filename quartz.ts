@@ -14,6 +14,13 @@ componentRegistry.setOptionOverrides("@quartz-community/recent-notes", {
   filter: (f: QuartzPluginData) => f.slug !== "index" && Boolean(f.frontmatter?.published),
 })
 
+// Keep the files behind the Books page (one note per book, and the base) out of the Explorer.
+// This function runs in the visitor's browser, so it can't use anything defined outside it.
+componentRegistry.setOptionOverrides("@quartz-community/explorer", {
+  filterFn: (node: { slugSegment?: string }) =>
+    !["tags", "library", "books.base"].includes((node.slugSegment ?? "").toLowerCase()),
+})
+
 const config = await loadQuartzConfig()
 export default config
 export const layout = await loadQuartzLayout()
