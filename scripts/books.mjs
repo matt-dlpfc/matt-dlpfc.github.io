@@ -3,7 +3,7 @@
 //   node scripts/books.mjs "C:/path/to/goodreads_library_export.csv"
 //
 // It writes, in site-pages/:
-//   Library/<Goodreads id>.md   one small note per book: the rows of the table
+//   Library/<book title>.md     one small note per book: the rows of the table
 //   Books.md                    the page, which shows Books.base
 // It never touches site-pages/Books.base (views, filters, columns): edit that by hand.
 //
@@ -93,15 +93,28 @@ const others = books.filter((b) => !shown.includes(b))
 
 // Start from an empty Library, so books removed from Goodreads disappear here too.
 fs.mkdirSync(LIBRARY, { recursive: true })
-for (const f of fs.readdirSync(LIBRARY)) if (/^\d+\.md$/.test(f)) fs.rmSync(path.join(LIBRARY, f))
-for (const { id, properties } of shown) {
+for (const f of fs.readdirSync(LIBRARY)) if (f.endsWith(".md")) fs.rmSync(path.join(LIBRARY, f))
+
+// Named after the book, without characters that Windows or links can't handle.
+const safe = (s) => tidy(s.replace(/[\\/:*?"<>|#^[\]]/g, " ")).replace(/[. ]+$/, "")
+const used = new Set(["", "index"])
+function fileName({ id, properties: { title, author } }) {
+  // Two books with the same title: add the author, then the Goodreads number.
+  const options = [title, `${title} (${author})`, `${title} (${id})`].map(safe)
+  const name = options.find((n) => !used.has(n.toLowerCase())) ?? id
+  used.add(name.toLowerCase())
+  return `${name}.md`
+}
+
+for (const book of shown) {
+  const { properties } = book
   const yaml = Object.entries(properties)
     .filter(([, v]) => v !== undefined)
     .map(([k, v]) => `${k}: ${JSON.stringify(v)}`)
   const { title, subtitle, author, goodreads } = properties
   const full = subtitle ? `${title}: ${subtitle}` : title
   fs.writeFileSync(
-    path.join(LIBRARY, `${id}.md`),
+    path.join(LIBRARY, fileName(book)),
     `---\n${yaml.join("\n")}\n---\n\n${full}, by ${author}. [See it on Goodreads](${goodreads}).\n`,
   )
 }
