@@ -1,7 +1,10 @@
 ---
 title: Hi, this is Matteo, nice to meet you
 draft:
-  - "true"
+  - "false"
+published: 2026-12-18
+updated:
+  - 2026-12-18
 ---
 A personal "blog" in late 2026 / almost 2027? lol
 

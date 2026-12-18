@@ -1,3 +1,207 @@
 @use "./variables.scss" as *;
 
-// put your custom CSS here!
+// ============================================================
+//  PLAYGROUND — custom look for Matteo's site
+// ------------------------------------------------------------
+//  How to play: with the preview running (see PLAYGROUND.md),
+//  change a value below, save the file, and the browser
+//  reloads by itself. To switch something OFF, put // in front
+//  of the line. To go back to the original look, delete
+//  everything below this box.
+// ============================================================
+
+// ---------- Footer --------------------------------------------
+
+// Hide the "Created with Quartz" line, keep only the LinkedIn link.
+// (Put // in front of the next line to bring it back.)
+footer > p:first-child { display: none; }
+
+// ---------- Text ----------------------------------------------
+
+article {
+  // Size of body text. Try 1.05rem or 1.1rem for bigger text.
+  // font-size: 1.05rem;
+
+  // Space between lines. 1.6 is airy, 1.8 is very airy.
+  // line-height: 1.7;
+}
+
+// Make headings a little less bold:
+// h1, h2, h3 { font-weight: 600; }
+
+// ---------- Links ---------------------------------------------
+
+// Underline normal links in the text (instead of colour only):
+// article a.external, article a.internal {
+//   text-decoration: underline;
+//   text-underline-offset: 3px;
+// }
+
+// ---------- Fun extras ----------------------------------------
+
+// Rounded corners on images:
+// article img { border-radius: 10px; }
+
+// A soft card behind the whole page content:
+// .center { background: var(--lightgray); padding: 2rem; border-radius: 16px; }
+
+// Hide the graph view on the right:
+// .graph { display: none; }
+
+// ---------- Look of the vault (Matteo Simple Brain) ------------
+//
+// Copied on 2026-12-18 from the vault's Minimal theme + Style Settings.
+// This is a copy: changing Obsidian doesn't change the site, or the other way round.
+// It goes on top of `theme: minimal` in quartz.config.yaml. With another
+// theme, delete these two colour blocks or they will win over it.
+
+:root[saved-theme="light"] body {
+  --page: #ffffff;              // page and sidebars
+  --text: #000000;              // text
+  --soft-text: #828282;         // dates, sidebar lists
+  --accent: #d5b201;            // the gold accent
+  --link: #004cff;              // links to your own notes
+  --link-out: #d5b201;          // links to other sites
+  --bold: #0037ff;
+  --italic: #f01a7d;
+  --title-1: #f00000;           // page title and # headings
+  --title-2: #fb5fc5;           // ## headings
+  --title-3: #3d02ff;
+  --title-4: #06eaff;
+  --title-5: #ff791b;
+  --title-6: #000000;
+  --marker: #c5a9f1cf;          // ==highlighted== text
+  --selected: #d9d6d6;          // text selected with the mouse
+  --quote: #9b00ff;
+  --quote-line: #000000;
+  --code-back: #f8f494;
+  --code-text: #0f0f0f;
+  --tag-back: #fdb7497d;
+  --tag-text: #000000;
+  --lines: #e6e6e6;             // borders, table lines
+  --stripe: #f5f5f5;            // every other table row
+  --row-hover: #68a0fd;
+  --dots: #000000;              // graph
+  --dot-lines: #eee4e4;
+}
+
+:root[saved-theme="dark"] body {
+  --page: #000000;
+  --text: #dcdcdc;
+  --soft-text: #8c8c8c;
+  --accent: #d5b201;
+  --link: #c9a94e;
+  --link-out: #b5aa90;
+  --bold: #f5f1e8;
+  --italic: #d6cebf;
+  --title-1: #d2bd70;
+  --title-2: #eca47d;
+  --title-3: #e796a9;
+  --title-4: #c796d3;
+  --title-5: #92a0e3;
+  --title-6: #54aad0;
+  --marker: #4a3b0a;
+  --selected: #62a9fc80;
+  --quote: #b3aa98;
+  --quote-line: #7a6420;
+  --code-back: #161616;
+  --code-text: #dcdcdc;
+  --tag-back: transparent;
+  --tag-text: #8c8c8c;
+  --lines: #373737;
+  --stripe: #1c1c1c;
+  --row-hover: #2a2a2a;
+  --dots: #8c8c8c;
+  --dot-lines: #373737;
+}
+
+// Hands the colours above to the theme and to Quartz.
+:root[saved-theme] body {
+  --background-primary: var(--page);
+  --background-secondary: var(--page);
+  --text-normal: var(--text);
+  --text-muted: var(--soft-text);
+  --text-accent: var(--accent);
+  --interactive-accent: var(--accent);
+  --background-modifier-border: var(--lines);
+  --link-color: var(--link);
+  --link-external-color: var(--link-out);
+  --graph-node: var(--dots);
+  --graph-line: var(--dot-lines);
+  --light: var(--page);
+  --lightgray: var(--lines);
+  --gray: var(--soft-text);
+  --darkgray: var(--text);
+  --dark: var(--text);
+  --secondary: var(--link);
+  --tertiary: var(--accent);
+
+  background-color: var(--page);
+
+  .page, .center { background-color: var(--page); }
+  .sidebar { background-color: var(--page); border: none; }
+  .explorer, .explorer-content, .explorer-ul { background: none; }
+
+  // Links: own notes plain, other sites underlined
+  a.internal:not(.tag-link) { color: var(--link); background: none; text-decoration: none; }
+  a.external { color: var(--link-out); border-bottom: 1px solid currentColor; }
+  .sidebar a.internal, .page-title a { color: inherit; }
+
+  // Headings
+  .article-title, article h1 { color: var(--title-1); font-size: 1.4em; font-weight: 800; }
+  article h2 { color: var(--title-2); font-size: 1.3em; font-weight: 600; }
+  article h3 { color: var(--title-3); font-size: 1.2em; font-weight: 500; }
+  article h4 { color: var(--title-4); font-size: 1.1em; }
+  article h5 { color: var(--title-5); font-size: 1em; }
+  article h6 { color: var(--title-6); font-size: 1em; }
+  article :is(h1, h2, h3, h4, h5, h6) { margin-top: 1.75em; }
+  article h1 { border-bottom: 1px solid var(--lines); }
+  article :is(h1, h2, h3, h4, h5, h6) > a { color: inherit; }
+
+  // Text
+  article, article p, article li, article td { color: var(--text); line-height: 1.5; }
+  article strong { color: var(--bold); font-weight: 700; }
+  article em { color: var(--italic); }
+  article mark, article .text-highlight { background: var(--marker); color: inherit; }
+  ::selection { background: var(--selected); }
+
+  article blockquote:not(.callout) { border-left: 3px solid var(--quote-line); padding-left: 1rem; }
+  article blockquote:not(.callout), article blockquote:not(.callout) p { color: var(--quote); }
+  article :not(pre) > code { background: var(--code-back); color: var(--code-text); }
+  article pre { background: var(--code-back); }
+
+  a.tag-link {
+    background: var(--tag-back);
+    color: var(--tag-text);
+    border: 1px solid var(--lines);
+    border-radius: 14px;
+  }
+
+  article :is(th, td) { border: 1px solid var(--lines); padding: 4px 10px; }
+  article tbody tr:nth-child(even) { background: var(--stripe); }
+  article tbody tr:hover { background: var(--row-hover); }
+}
+
+// ---------- Fonts ----------------------------------------------
+
+// The names come from `typography:` in quartz.config.yaml. Tinos is
+// the Google Fonts twin of Times New Roman, so it looks the same on every device.
+body, article, article :is(p, li, td, th), input, button,
+.page-dates, .explorer *, .search *, .recent-notes .meta, .note-properties *, a.tag-link { font-family: var(--bodyFont), Times, serif; }
+h1, h2, h3, h4, h5, h6, .page-title { font-family: var(--headerFont), Times, serif; }
+code, pre { font-family: var(--codeFont), Times, serif; }
+
+// ---------- Latest writing list --------------------------------
+
+.recent-notes {
+  flex-shrink: 0;
+  overflow: visible;
+
+  // Hidden while no note has a `published:` property.
+  &:not(:has(li)) { display: none; }
+
+  > ul.recent-ul { overflow: visible; }
+  > ul.recent-ul > li { margin: 0.6rem 0; }
+  .desc > h3 { margin: 0; font-size: 0.95rem; line-height: 1.35; }
+  .meta { margin: 0.1rem 0 0; font-size: 0.8rem; }
+}

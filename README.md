@@ -1,17 +1,11 @@
-# Quartz v5
+# Hey!
 
-> “[One] who works with the door open gets all kinds of interruptions, but [they] also occasionally gets clues as to what the world is and what might be important.” — Richard Hamming
+This is me trying to create a little public space, and a repository, to put out some content that I find generally interesting.
 
-Quartz is a set of tools that helps you publish your [digital garden](https://jzhao.xyz/posts/networked-thought) and notes as a website for free.
+I wrote more about it on the [homepage](https://matt-dlpfc.github.io).
 
-🔗 Read the documentation and get started: https://quartz.jzhao.xyz/
+What is this going to turn into? TBD. But we'll see, won't we?
 
-[Join the Discord Community](https://discord.gg/cRFFHYye7t)
+---
 
-## Sponsors
-
-<p align="center">
-  <a href="https://github.com/sponsors/jackyzha0">
-    <img src="https://cdn.jsdelivr.net/gh/jackyzha0/jackyzha0/sponsorkit/sponsors.svg" />
-  </a>
-</p>
+Built with [Quartz](https://quartz.jzhao.xyz).

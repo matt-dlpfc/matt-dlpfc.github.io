@@ -15,9 +15,20 @@ configuration:
     fontOrigin: googleFonts
     cdnCaching: true
     typography:
-      header: Schibsted Grotesk
-      body: Source Sans Pro
-      code: IBM Plex Mono
+      # Tinos = Google's twin of Times New Roman, which Google Fonts doesn't have.
+      # For another font, replace the block with one line, e.g.  body: Literata
+      header:
+        name: Tinos
+        weights: [400, 700]
+        includeItalic: true
+      body:
+        name: Tinos
+        weights: [400, 700]
+        includeItalic: true
+      code:
+        name: Tinos
+        weights: [400, 700]
+        includeItalic: true
     colors:
       lightMode:
         light: "#faf8f8"
@@ -48,7 +59,8 @@ plugins:
   - source: "@quartz-community/created-modified-date"
     enabled: true
     options:
-      defaultDateType: modified
+      # Which date the "Latest writing" list shows and sorts by: published or modified
+      defaultDateType: published
       priority:
         - frontmatter
         - git
@@ -105,11 +117,19 @@ plugins:
     order: 92
   - source: "@quartz-community/quartz-fonts"
     enabled: true
+  # ---- THEME ---- see PLAYGROUND.md
+  # enabled: true  -> an Obsidian theme decides the colours
+  # enabled: false -> your own `colors:` and `typography:` (top of this file) decide
   - source: "@quartz-themes/core"
     enabled: true
     options:
-      theme: default
+      # Ready to use: default, minimal, tokyo-night, catppuccin, nord, rose-pine, everforest,
+      # flexoki, things, anuppuccin, primary, border, obsidian-gruvbox, kanagawa, solarized
+      theme: minimal
       mode: both
+      # Fine-tune the theme (only the lines for the theme in use count; examples in PLAYGROUND.md):
+      # styleSettings:
+      #   minimal-style@@h2-l: true
   - source: "@quartz-community/explicit-publish"
     enabled: false
   - source: "@quartz-community/unlisted-pages"
@@ -173,8 +193,15 @@ plugins:
     layout:
       position: beforeBody
       priority: 10
+  # The line under the title. Drawn by quartz/components/PageDates.tsx (switched in quartz.ts).
   - source: "@quartz-community/content-meta"
     enabled: true
+    options:
+      showPublished: true
+      showUpdated: true
+      showReadingTime: true
+      publishedLabel: Published
+      updatedLabel: Updated
     layout:
       position: beforeBody
       priority: 20
@@ -207,10 +234,15 @@ plugins:
       priority: 5
       condition: not-index
   - source: "@quartz-community/comments"
+    # Off until Giscus is set up on GitHub: steps in PLAYGROUND.md
     enabled: false
     options:
       provider: giscus
-      options: {}
+      options:
+        repo: matt-dlpfc/matt-dlpfc.github.io
+        repoId: R_kgDOVrFQOw
+        category: Announcements
+        categoryId: "" # only exists once Discussions is switched on
     layout:
       position: afterBody
       priority: 10
@@ -218,12 +250,20 @@ plugins:
     enabled: true
     options:
       links:
-        Built with Quartz: https://quartz.jzhao.xyz
+        Connect with me on LinkedIn: https://www.linkedin.com/in/bulleri-matteo/
     layout:
       position: footer
       priority: 50
+  # Lists notes that have a `published:` property, newest first (rule in quartz.ts).
   - source: "@quartz-community/recent-notes"
-    enabled: false
+    enabled: true
+    options:
+      title: Latest writing
+      limit: 5
+      showTags: false
+    layout:
+      position: right # or afterBody (below the text), left
+      priority: 5 # lower = higher up
   - source: "@quartz-community/spacer"
     enabled: true
     options: {}
