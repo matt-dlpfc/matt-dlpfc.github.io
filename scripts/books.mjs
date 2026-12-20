@@ -97,6 +97,7 @@ const books = rows.map((r) => {
       pages: Number(get("Number of Pages")) || undefined,
       year: Number(get("Original Publication Year") || get("Year Published")) || undefined,
       goodreads: `https://www.goodreads.com/book/show/${id}`,
+      draft: false, // every public note has it; only set on new notes, so Matteo's `true` stays
     },
   }
 })
@@ -193,7 +194,7 @@ const page = path.join(PUBLIC, "Books.md")
 if (!fs.existsSync(page))
   writes.push([
     page,
-    `---\ntitle: Books\nupdated:\n  - ${today}\n---\n\nMy Goodreads shelves. Click a column name to sort.\n\n![[Books.base]]\n`,
+    `---\ntitle: Books\nupdated:\n  - ${today}\ndraft: false\n---\n\nMy Goodreads shelves. Click a column name to sort.\n\n![[Books.base]]\n`,
   ])
 else if (writes.length) {
   const text = fs.readFileSync(page, "utf8")
