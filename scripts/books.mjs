@@ -194,11 +194,11 @@ const page = path.join(PUBLIC, "Books.md")
 if (!fs.existsSync(page))
   writes.push([
     page,
-    `---\ntitle: Books\nupdated:\n  - ${today}\ndraft: false\n---\n\nMy Goodreads shelves. Click a column name to sort.\n\n![[Books.base]]\n`,
+    `---\ntitle: Books\nupdated: ${today}\ndraft: false\n---\n\nMy Goodreads shelves. Click a column name to sort.\n\n![[Books.base]]\n`,
   ])
 else if (writes.length) {
   const text = fs.readFileSync(page, "utf8")
-  writes.push([page, text.replace(FRONTMATTER, (b) => b.replace(propertyLines("updated"), `updated:\n  - ${today}`))])
+  writes.push([page, text.replace(FRONTMATTER, (b) => b.replace(propertyLines("updated"), `updated: ${today}`))])
 }
 
 const ids = new Set(shown.map((b) => b.id))
