@@ -1,10 +1,8 @@
 ---
 title: Hi, this is Matteo, nice to meet you
-draft:
-  - "false"
+draft: false
 published: 2026-12-18
-updated:
-  - 2026-12-18
+updated: 2026-12-18
 ---
 A personal "blog" in late 2026 / almost 2027? lol
 
@@ -23,8 +21,8 @@ Now, a bit more about me, since I said "this is Matteo" and "nice to meet you"!
 - I love all things relating and tangential to decision making. Its psychology, neuroscience, mental models, analytical methods, historical recounts of people that made tough decisions, understanding and interpreting problems, tactics.
 
 Main, current interests:
-- Cool mycology, lichens, mind-altering fungi, wood wide web. All coming from *[Entangled Life](https://www.goodreads.com/en/book/show/52668915-entangled-life)*. As a non-mycologist.
-- Neuroscience of behaviour, as a non-neuroscientist. Mostly coming from *[Behave](https://www.goodreads.com/book/show/31170723-behave)*.
+- Cool mycology, lichens, mind-altering fungi, wood wide web. All coming from [[Entangled Life (Merlin Sheldrake)]]. As a non-mycologist.
+- Neuroscience of behaviour, as a non-neuroscientist. Mostly coming from [[Behave (Robert M. Sapolsky)]].
 - Improv comedy (been doing it since late 2024)
 - Bouldering in chill (on and off)
 - Replacing doom scrolling.
