@@ -91,6 +91,8 @@ for (const f of published) {
   for (const t of targets) {
     if (!t) continue // [[#heading]] on the same page
     const base = path.basename(t)
+    // A published note, even with a dot in its title ("Behave (Robert M. Sapolsky)").
+    if (publishedNames.has(base.toLowerCase())) continue
     const ext = path.extname(base).toLowerCase()
     if (!ext || ext === ".md") {
       if (!publishedNames.has(base.replace(/\.md$/i, "").toLowerCase()))
