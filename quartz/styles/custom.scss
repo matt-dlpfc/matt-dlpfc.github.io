@@ -190,6 +190,8 @@ body, article, article :is(p, li, td, th), input, button,
 .page-dates, .explorer *, .search *, .recent-notes .meta, .note-properties *, a.tag-link { font-family: var(--bodyFont), Times, serif; }
 h1, h2, h3, h4, h5, h6, .page-title { font-family: var(--headerFont), Times, serif; }
 code, pre { font-family: var(--codeFont), Times, serif; }
+// Links take their font from the theme's own variable, so point that at the same font.
+html[saved-theme] body { --font-text: var(--bodyFont), Times, serif; }
 
 // ---------- Latest writing list --------------------------------
 
